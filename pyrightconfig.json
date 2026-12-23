@@ -4,16 +4,15 @@
     "Run: pip install basedpyright==1.40.1, then basedpyright from this directory.",
     "reportMissingImports is a warning because Django and the Dispatcharr modules",
     "exist only inside the container (8 such warnings, measured 2026-10-17).",
-    "The three vendored files are analysed but their diagnostics are ignored:",
-    "each is a hash-pinned copy of _shared/ or plugin-stats/client/, so a",
+    "The two vendored files are analysed but their diagnostics are ignored:",
+    "each is a hash-pinned copy of _shared/, so a",
     "finding belongs to the master copy. Their 7 errors on 2026-10-17 were all",
     "false positives (read one by one). The plugin's own files had 9, all fixed."
   ],
   "include": ["Channel-Maparr"],
   "ignore": [
     "Channel-Maparr/matching_core.py",
-    "Channel-Maparr/notify_client.py",
-    "Channel-Maparr/usage_client.py"
+    "Channel-Maparr/notify_client.py"
   ],
   "pythonVersion": "3.12",
   "typeCheckingMode": "standard",

@@ -35,7 +35,6 @@ def test_bind_rebinds_every_state_row_and_records_the_legacy_paths(storage, monk
         layout.data_dir, "channel_mapparr_m3u_import_results.json")
     assert cfg.RENAME_LEDGER_FILE == os.path.join(layout.data_dir, "channel_maparr_rename_counts.jsonl")
     assert cfg.LOGO_BACKUP_DIR == os.path.join(layout.data_dir, "logo_backups")
-    assert cfg.USAGE_DATA_DIR == os.path.join(layout.data_dir, "usage")
     assert cfg.REPORT_DIR == layout.shared_reports_dir("channel-mapparr")
     # User-facing paths are not table rows, so bind leaves them alone.
     assert cfg.EXPORT_DIR == "/data/exports"
@@ -89,23 +88,6 @@ def test_the_session_plugin_runs_in_legacy_mode(plugin_impl):
     assert plugin_impl.PluginConfig.STORAGE_LAYOUT.legacy is True
 
 
-def test_the_usage_reporter_is_built_after_bind_on_the_rebound_directory(plugin_impl):
-    """The usage reporter is built at import, so it needs the rebound directory and must come
-    after storage.bind in the source (a path captured before bind would stay legacy)."""
-    tree = ast.parse(PLUGIN_SOURCE.read_text(encoding="utf-8"))
-    bind_line = usage_line = None
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "bind" \
-                and getattr(node.func.value, "id", "") == "storage":
-            bind_line = node.lineno
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "USAGE" for t in node.targets):
-            usage_line = node.lineno
-            keywords = {k.arg: k.value for k in node.value.keywords}
-            assert ast.unparse(keywords["data_dir"]) == "PluginConfig.USAGE_DATA_DIR"
-    assert bind_line is not None and usage_line is not None
-    assert bind_line < usage_line
-
-
 def test_the_bound_reports_folder_reaches_the_report_writer_and_the_notify_bridge(plugin_impl):
     """Both modules must hold the value bind resolved. The import sets them from PluginConfig;
     the conftest redirects all three together, so the equality holds in every test."""
@@ -146,3 +128,13 @@ def test_every_legacy_path_is_redirected_away_from_the_container(plugin_impl):
     still_real = {name: getattr(cfg, name) for name in cfg.LEGACY_PATHS
                   if str(getattr(cfg, name)).startswith("/data")}
     assert still_real == {}, f"tests would write these container paths: {still_real}"
+
+
+@pytest.mark.parametrize("folder, key", [
+    ("/data/plugins/channel-mapparr", "channel-mapparr"),  # copied by hand
+    ("/data/plugins/channel_maparr", "channel_maparr"),    # release zip imported
+    ("/data/plugins/channel_mapparr", "channel_mapparr"),  # installed from the Hub
+    ("/data/plugins/Channel Mapparr/", "channel_mapparr"),
+])
+def test_the_plugin_key_is_the_one_the_loader_gives_the_folder(plugin_module, folder, key):
+    assert plugin_module._plugin_key_for_dir(folder) == key

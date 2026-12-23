@@ -174,7 +174,7 @@ def test_round_trip_keeps_what_the_parsers_read(plugin_module):
 def test_every_setting_belongs_to_a_declared_section(plugin_module):
     form = _form(plugin_module)
     sections = {f["id"] for f in form if f["type"] == "section"}
-    assert len(sections) == 7
+    assert len(sections) == 6
     for field in form:
         if field["type"] != "section":
             assert field.get("section") in sections, field["id"]

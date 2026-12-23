@@ -160,7 +160,6 @@ COLLAPSED_SECTIONS = frozenset((
     "_section_m3u_import",
     "_section_create_channels",
     "_section_notifications",
-    "_section_usage",
 ))
 
 # Id suffix of the info field that keeps a section header's explanation.

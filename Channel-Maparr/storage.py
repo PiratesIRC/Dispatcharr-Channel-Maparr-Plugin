@@ -30,7 +30,6 @@ _BIND_TABLE = (
     ("M3U_IMPORT_RESULTS_FILE", "file", "channel_mapparr_m3u_import_results.json"),
     ("RENAME_LEDGER_FILE", "tally", "channel_maparr_rename_counts.jsonl"),
     ("LOGO_BACKUP_DIR", "dir", "logo_backups"),
-    ("USAGE_DATA_DIR", "usage_dir", "usage"),
     ("REPORT_DIR", "dir", None),
 )
 
@@ -40,7 +39,6 @@ SPEC = _ps.Spec(
     table=_BIND_TABLE,
     beside={},
     reports_subdir="channel-mapparr",
-    usage_subdir="channel-mapparr",
     tally_offsets="channel_maparr_rename_counts.offsets.json",
     tally_lock="channel_maparr_rename_counts.lock",
     reports_constant="REPORT_DIR",

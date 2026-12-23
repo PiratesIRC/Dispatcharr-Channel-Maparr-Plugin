@@ -214,7 +214,6 @@ def test_create_action_runs_inline_inside_a_task(plugin_module, monkeypatch):
 def test_run_hands_the_reporter_to_an_async_action_inside_a_task(plugin_module, monkeypatch):
     inst = _bare_plugin(plugin_module)
     _in_celery(monkeypatch, plugin_module, True)
-    monkeypatch.setattr(inst, "_report_usage", lambda *a, **k: None)
     reporter = MagicMock()
     seen = {}
 
@@ -233,7 +232,6 @@ def test_run_hands_the_reporter_to_an_async_action_inside_a_task(plugin_module, 
 def test_run_does_not_hand_a_reporter_to_a_sync_action(plugin_module, monkeypatch):
     inst = _bare_plugin(plugin_module)
     _in_celery(monkeypatch, plugin_module, True)
-    monkeypatch.setattr(inst, "_report_usage", lambda *a, **k: None)
     seen = {}
 
     def body(action, params, context):
@@ -250,7 +248,6 @@ def test_run_does_not_hand_a_reporter_to_a_sync_action(plugin_module, monkeypatc
 def test_run_outside_a_task_hands_no_reporter(plugin_module, monkeypatch):
     inst = _bare_plugin(plugin_module)
     _in_celery(monkeypatch, plugin_module, False)
-    monkeypatch.setattr(inst, "_report_usage", lambda *a, **k: None)
     seen = {}
 
     def body(action, params, context):

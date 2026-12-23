@@ -2,11 +2,10 @@
 
 plugin.py holds its /data literals only in the PluginConfig class body: the legacy paths that
 storage.bind moves, and the user-facing paths that stay (the shared exports folder). The other
-modules name a path only where the design keeps it: the vendored usage client and notify client
-keep their own defaults (the plugin overrides the usage directory by passing data_dir), the report
-writer and the notify bridge keep the legacy default that storage.bind overwrites, and the report
-counter keeps Newsflasharr's counter folder. A literal anywhere else is a path the data-dir move
-does not cover.
+modules name a path only where the design keeps it: the vendored notify client keeps its own
+default, the report writer and the notify bridge keep the legacy default that storage.bind
+overwrites, and the report counter keeps Newsflasharr's counter folder. A literal anywhere else is
+a path the data-dir move does not cover.
 """
 import ast
 import pathlib
@@ -23,7 +22,6 @@ ALLOWED = {
     "plugin.py": None,  # checked separately: only inside PluginConfig
     "reports.py": {"/data/plugins/_shared/newsflasharr/channel-mapparr", "/data/exports"},
     "notify_bridge.py": {"/data/plugins/_shared/newsflasharr/channel-mapparr"},
-    "usage_client.py": {"/data/plugin_stats"},
     "notify_client.py": {"/data/newsflasharr"},
     "report_counter.py": {"/data/"},
 }
@@ -33,7 +31,6 @@ CONFIG_LITERALS = {
     "/data/channel_mapparr_progress.json",
     "/data/channel_mapparr_m3u_import_results.json",
     "/data/channel_maparr_rename_counts.jsonl",
-    "/data/plugin_stats",
     "/data/channel_mapparr_logo_backups",
     "/data/channel_mapparr_reports",
     "/data/exports",

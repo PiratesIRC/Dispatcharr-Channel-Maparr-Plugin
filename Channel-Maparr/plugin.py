@@ -16,7 +16,6 @@ from datetime import datetime
 
 # Import the fuzzy matcher module
 from .fuzzy_matcher import FuzzyMatcher
-from .usage_client import UsageReporter, jsonl_sum, load_plugin_settings, with_usage_field
 from .channel_seeder import allocate_channel_numbers, build_seed_plan
 from .station_affiliation import names_other_network, primary_network
 from .progress_status import (
@@ -98,8 +97,8 @@ def _plugin_key_for_dir(path):
 
 # The PluginConfig key follows the install folder, which differs by install route: a
 # hand copy keeps "channel-mapparr", an imported release zip becomes "channel_maparr" and
-# a Hub install "channel_mapparr". A written-out key finds no settings row on the last
-# two, and the reporter then sends nothing, so the key is computed from this folder.
+# a Hub install "channel_mapparr". A written-out key would name the wrong data folder on the
+# last two, so the key is computed from this folder.
 PLUGIN_DB_KEY = _plugin_key_for_dir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -138,8 +137,6 @@ class PluginConfig:
     # Append-only tally of channel names written by Rename Channels and Tag
     # Unknown Channels: one JSON line per run that wrote at least one name.
     RENAME_LEDGER_FILE = "/data/channel_maparr_rename_counts.jsonl"
-    # The usage reporter's directory: install id, send record and lock.
-    USAGE_DATA_DIR = "/data/plugin_stats"
     # Replace Logos (tv-logos) writes every channel's previous logo_id here
     # before it changes anything. Kept out of EXPORT_DIR on purpose: Clear CSV
     # Exports and the retention pruning delete from there, and this file is the
@@ -202,45 +199,12 @@ class PluginConfig:
 
 
 # Bind the state paths to the plugin data directory, once per import, before anything reads
-# them (the usage reporter below and the Plugin class). Legacy mode leaves them as written.
+# them (the Plugin class below). Legacy mode leaves them as written.
 storage.bind(PluginConfig, __file__, LOGGER)
 # The notify bridge and the report writer name the shared reports folder; both must hold the
 # value bind resolved, so the report files and the text that names them agree.
 _reports_module.REPORT_DIR = PluginConfig.REPORT_DIR
 _notify_bridge_module.REPORT_LOCATION = PluginConfig.REPORT_DIR
-
-def _rename_tally_total():
-    """The Channels Renamed total. Brings in an old-code worker's tally tail before it sums.
-
-    An old-code worker can append to the old tally after the carry-over copied it. A
-    run that wrote nothing would otherwise send a total that leaves those lines out.
-    """
-    layout = getattr(PluginConfig, "STORAGE_LAYOUT", None)
-    if layout is not None and not layout.legacy:
-        try:
-            storage.sync_tally_tail(layout, PluginConfig.RENAME_LEDGER_FILE, LOGGER)
-        except Exception as exc:
-            LOGGER.debug(f"{PLUGIN_LOG_PREFIX} could not append the old tally tail: {exc}")
-    return jsonl_sum(PluginConfig.RENAME_LEDGER_FILE + "*", key="channels")
-
-
-# Reports the Channels Renamed total and a random install id to the plugin-stats
-# Worker, so the README badges count each install that keeps the setting ticked and
-# runs an action (README, "Anonymous usage counts"). The total is read from the same
-# ledger the rename actions write. report() never raises; only the network send runs
-# on a background thread.
-USAGE = UsageReporter(
-    plugin="channel-mapparr",
-    counter="channels_renamed",
-    label="Channels Renamed",
-    total_fn=_rename_tally_total,
-    settings_fn=lambda: load_plugin_settings(PLUGIN_DB_KEY),
-    data_dir=PluginConfig.USAGE_DATA_DIR,
-)
-if PluginConfig.STORAGE_MIGRATION is not None and PluginConfig.STORAGE_MIGRATION.install_id_blocked:
-    # The old install id could not be carried over. A fresh one minted here would be a second
-    # install, so this process reports nothing (the settings argument cannot prevent that).
-    USAGE.report = lambda *args, **kwargs: None
 
 
 # Actions that Dispatcharr 0.34 runs as tracked tasks (plugin.json "async"). Inside
@@ -406,7 +370,7 @@ class Plugin:
             pass
 
         # Build the fields list dynamically
-        return with_usage_field([
+        return [
             {
                 "id": "_section_matching",
                 "label": "Matching and Scope",
@@ -772,13 +736,7 @@ class Plugin:
                              "/data/plugins/_shared/newsflasharr/channel-mapparr/ either way; this setting "
                              "only decides which are emailed.",
             },
-            {
-                "id": "_section_usage",
-                "label": "Anonymous Usage Counts",
-                "type": "info",
-                "description": "The setting below sends this plugin's Channels Renamed total and a random id to the plugin author's counter so the public badges can count installs. No channel names, group names, providers or settings are sent. Untick it to stop; the README section Anonymous usage counts has the details.",
-            },
-        ], USAGE)
+        ]
 
     def get_fields(self, context=None):
         """The settings form for Dispatcharr 0.34 and later, in collapsible sections.
@@ -1123,14 +1081,13 @@ class Plugin:
         # is sent, not what is in this file, so they are left out. Reading the
         # heading rather than a "notify_" name prefix means a setting added
         # there under any name is excluded, and a setting named notify_ that is
-        # moved elsewhere is not. The usage setting decides whether a count is sent,
-        # so it is left out for the same reason.
+        # moved elsewhere is not.
         skipped_section = None
         for field in declared:
             if field.get("type") == "info":
                 skipped_section = field.get("id")
                 continue
-            if skipped_section in ("_section_notifications", "_section_usage"):
+            if skipped_section == "_section_notifications":
                 continue
             described = self._describe_setting(field, settings)
             if described:
@@ -1753,15 +1710,7 @@ class Plugin:
         except Exception as exc:
             log.warning(f"{PLUGIN_LOG_PREFIX} Could not record the rename tally: {exc}")
             return False
-        self._report_usage(None, log, force=True)
         return True
-
-    def _report_usage(self, settings, logger, force=False):
-        """Hand the usage total to the reporter; never lets anything escape."""
-        try:
-            USAGE.report(settings, logger, force=force)
-        except Exception:
-            pass
 
     def _get_or_create_group(self, name, logger):
         """Get or create a channel group by name."""
@@ -1953,25 +1902,21 @@ class Plugin:
         return result
 
     def run(self, action, params, context):
-        """Run one action, then hand the usage total to the reporter (see _report_usage)."""
+        """Run one action."""
         global _TASK_REPORTER
         try:
             storage.check_context(PluginConfig.STORAGE_LAYOUT, context, LOGGER)
         except Exception:
             pass  # a diagnostic warning must never fail the action
-        result = None
         # Dispatcharr 0.34 puts a progress reporter in the context of a tracked
         # task. Only the async actions forward to it, and only inside Celery.
         reporter = context.get("report_progress")
         if action in _ASYNC_ACTIONS and callable(reporter) and self._in_celery_task():
             _TASK_REPORTER = reporter
         try:
-            result = self._run_body(action, params, context)
-            return result
+            return self._run_body(action, params, context)
         finally:
             _TASK_REPORTER = None
-            if not (isinstance(result, dict) and result.get("background")):
-                self._report_usage(context.get("settings"), context.get("logger", LOGGER))
 
     @staticmethod
     def _in_celery_task():
@@ -4461,8 +4406,6 @@ class Plugin:
                 "type": "plugin", "plugin": self.name,
                 "message": f"Import error: {e}"
             })
-        finally:
-            self._report_usage(None, logger)
 
     def import_m3u_streams_action(self, settings, logger):
         """Import action: Create channels from M3U streams."""
@@ -5024,13 +4967,10 @@ class Plugin:
 
     def _create_channels_from_streams_bg(self, settings, logger, plan, target_group_id):
         """Background wrapper: create the channels, then tell the operator the outcome."""
-        try:
-            result = self._create_channels_body(settings, logger, plan, target_group_id)
-            message = result.get("message") or f"Channel creation error: {result.get('error')}"
-            send_websocket_update('updates', 'update', {
-                "type": "plugin", "plugin": self.name, "message": message})
-        finally:
-            self._report_usage(None, logger)
+        result = self._create_channels_body(settings, logger, plan, target_group_id)
+        message = result.get("message") or f"Channel creation error: {result.get('error')}"
+        send_websocket_update('updates', 'update', {
+            "type": "plugin", "plugin": self.name, "message": message})
 
     def plugin_status_action(self, settings, logger):
         """Read the persistent progress file and return a user-facing summary."""

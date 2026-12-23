@@ -7,7 +7,7 @@ from types import SimpleNamespace
 PLUGIN_SOURCE = pathlib.Path(__file__).resolve().parent.parent / "Channel-Maparr" / "plugin.py"
 STATE_NAMES = (
     "RESULTS_FILE", "PROGRESS_FILE", "M3U_IMPORT_RESULTS_FILE", "RENAME_LEDGER_FILE",
-    "LOGO_BACKUP_DIR", "USAGE_DATA_DIR", "REPORT_DIR",
+    "LOGO_BACKUP_DIR", "REPORT_DIR",
 )
 
 

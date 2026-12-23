@@ -68,7 +68,6 @@ SHIPPED_FILES = {
     "reports.py",
     "storage.py",
     "station_affiliation.py",
-    "usage_client.py",
     "wildcard_match.py",
 }
 

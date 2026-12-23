@@ -33,10 +33,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_DIR = REPO_ROOT / "Channel-Maparr"
 PKG_NAME = "channel_maparr"
 
-# Every usage send a test would have started. Tests may read it; nothing asserts at
-# teardown, because existing tests can legitimately reach the reporter.
-USAGE_STARTS = []
-
 # Country databases loaded for matching tests. Mirrors the .wolf/ harness and the
 # project's recommended default set (see docs/TODO.md "Add UK/CA to defaults").
 TEST_DATABASES = ["US", "UK", "CA"]
@@ -192,12 +188,6 @@ def redirect_container_paths(shared_stubs_stay_intact, tmp_path, monkeypatch):
         if getattr(plugin_module.PluginConfig, name, None) == legacy:
             monkeypatch.setattr(plugin_module.PluginConfig, name,
                                 str(tmp_path / "legacy" / legacy.lstrip("/")))
-    USAGE_STARTS.clear()
-    monkeypatch.setattr(plugin_module.USAGE, "data_dir", str(tmp_path / "plugin_stats"))
-    monkeypatch.setattr(plugin_module.USAGE, "directory",
-                        str(tmp_path / "plugin_stats" / "channel-mapparr"))
-    monkeypatch.setattr(plugin_module.USAGE, "_start",
-                        lambda *a, **k: USAGE_STARTS.append(a))
     # The bound reports folder is one value in three places: PluginConfig, the report writer and
     # the notify bridge text. A test redirects all three together.
     import channel_maparr.notify_bridge as bridge_module  # noqa: E402

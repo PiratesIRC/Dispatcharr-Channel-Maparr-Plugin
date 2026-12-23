@@ -1,8 +1,7 @@
 """The carry-over copies old state into the data directory once and never destroys anything.
 
 Proven here: a new file wins over an old one, an old file is never deleted, renamed or edited,
-the rename tally and the usage install id arrive byte-identical, a failed install id copy blocks
-the usage reports of that process, and migrated.json records the pass. Every path is under tmp_path.
+the rename tally arrives byte-identical, and migrated.json records the pass. Every path is under tmp_path.
 """
 import ast
 import json
@@ -78,86 +77,19 @@ def test_an_old_file_is_copied_and_never_deleted_or_edited(storage, monkeypatch,
     assert result.failed == []
 
 
-def test_the_rename_tally_and_install_id_arrive_byte_identical(storage, monkeypatch, tmp_path):
+def test_the_rename_tally_arrives_byte_identical(storage, monkeypatch, tmp_path):
     cfg, layout, legacy = build(storage, tmp_path, monkeypatch)
     reset_flags(storage)
     tally = b'{"ts": 1, "channels": 3, "mode": "rename"}\n'
     write(legacy["RENAME_LEDGER_FILE"], tally)
-    install = b"0123456789abcdef0123456789abcdef"
-    write(os.path.join(legacy["USAGE_DATA_DIR"], "channel-mapparr", "install_id"), install)
 
-    result = storage.migrate(layout, items(storage, cfg, layout), Log(), version="t")
+    storage.migrate(layout, items(storage, cfg, layout), Log(), version="t")
 
     new_tally = os.path.join(layout.data_dir, "channel_maparr_rename_counts.jsonl")
     assert open(new_tally, "rb").read() == tally
-    new_install = os.path.join(layout.data_dir, "usage", "channel-mapparr", "install_id")
-    assert open(new_install, "rb").read() == install
-    assert open(os.path.join(legacy["USAGE_DATA_DIR"], "channel-mapparr", "install_id"), "rb").read() == install
-    assert not result.install_id_blocked
     # The tally's offset is recorded, so the tail sync starts after the copied bytes.
     offsets = storage._ps._load_offsets(os.path.join(layout.data_dir, "channel_maparr_rename_counts.offsets.json"))
     assert offsets == {legacy["RENAME_LEDGER_FILE"]: len(tally)}
-
-
-def test_a_failed_install_id_copy_blocks_the_usage_reports(storage, monkeypatch, tmp_path):
-    cfg, layout, legacy = build(storage, tmp_path, monkeypatch)
-    reset_flags(storage)
-    install = b"0123456789abcdef0123456789abcdef"
-    old_install = os.path.join(legacy["USAGE_DATA_DIR"], "channel-mapparr", "install_id")
-    write(old_install, install)
-    real = storage._ps._read_bytes
-
-    def flaky(path):
-        if path == old_install:
-            raise OSError("unreadable")
-        return real(path)
-
-    monkeypatch.setattr(storage._ps, "_read_bytes", flaky)
-    result = storage.migrate(layout, items(storage, cfg, layout), Log(), version="t")
-
-    assert result.install_id_blocked is True
-    assert "install_id" in result.failed
-    assert not os.path.exists(os.path.join(layout.data_dir, "usage", "channel-mapparr", "install_id"))
-
-
-def test_the_module_guard_turns_reports_off_when_the_install_id_is_blocked(plugin_impl):
-    """The guard is the module-level if block in plugin.py. Run that block alone, against a
-    blocked migration, and check the reporter it names is replaced by a no-op."""
-    tree = ast.parse(PLUGIN_SOURCE.read_text(encoding="utf-8"))
-    guard = next(n for n in tree.body
-                 if isinstance(n, ast.If) and "STORAGE_MIGRATION" in ast.unparse(n.test))
-    calls = []
-
-    class FakeUsage:
-        def report(self, *args, **kwargs):
-            calls.append(args)
-
-    usage = FakeUsage()
-    cfg = SimpleNamespace(STORAGE_MIGRATION=SimpleNamespace(install_id_blocked=True))
-    code = compile(ast.Module(body=[guard], type_ignores=[]), str(PLUGIN_SOURCE), "exec")
-    exec(code, {"PluginConfig": cfg, "USAGE": usage})
-
-    usage.report({"share_usage_counts": True})
-    assert calls == [], "a blocked install id must leave the reporter silent"
-
-
-def test_the_module_guard_leaves_the_reporter_alone_when_the_install_id_is_kept(plugin_impl):
-    tree = ast.parse(PLUGIN_SOURCE.read_text(encoding="utf-8"))
-    guard = next(n for n in tree.body
-                 if isinstance(n, ast.If) and "STORAGE_MIGRATION" in ast.unparse(n.test))
-    calls = []
-
-    class FakeUsage:
-        def report(self, *args, **kwargs):
-            calls.append(args)
-
-    usage = FakeUsage()
-    cfg = SimpleNamespace(STORAGE_MIGRATION=SimpleNamespace(install_id_blocked=False))
-    code = compile(ast.Module(body=[guard], type_ignores=[]), str(PLUGIN_SOURCE), "exec")
-    exec(code, {"PluginConfig": cfg, "USAGE": usage})
-
-    usage.report("settings")
-    assert calls == [("settings",)]
 
 
 def test_the_progress_file_is_carried_into_the_data_dir(storage, monkeypatch, tmp_path):

@@ -739,29 +739,23 @@ class Plugin:
         ]
 
     def get_fields(self, context=None):
-        """The settings form for Dispatcharr 0.34 and later, in collapsible sections.
+        """The settings form, in collapsible sections.
 
-        Dispatcharr 0.34 calls this at discovery and on a reload instead of
-        reading ``fields``; 0.33 and earlier never call it and keep the flat
-        form, which holds no field type they do not know. The layout is
-        ``cm_fields.build_form``. The loader does not catch an exception raised
-        here, so any failure falls back to the flat form rather than breaking
-        discovery of the plugin.
-
-        ``_uses_pick_lists`` tells ``run`` to write the pick-list values back
-        into the old text settings; it stays False on 0.33, which never calls
-        this, and on the flat fallback.
+        Dispatcharr calls this at discovery and on a reload instead of reading
+        ``fields``. The layout is ``cm_fields.build_form``. The loader does not
+        catch an exception raised here, so any failure returns the flat form
+        rather than breaking discovery of the plugin. On that form the seven
+        settings drawn as pick lists are text boxes again, and a value typed
+        there does not replace a saved pick list (see ``_run_body``).
         """
-        self._uses_pick_lists = False
         flat = self.fields
         try:
             settings = (context or {}).get("settings") or {}
             channel_groups, stream_groups = self._pick_list_names()
-            fields = cm_fields.build_form(flat, settings, channel_groups, stream_groups)
-            self._uses_pick_lists = True
-            return fields
+            return cm_fields.build_form(flat, settings, channel_groups, stream_groups)
         except Exception as exc:
-            LOGGER.warning(f"{PLUGIN_LOG_PREFIX} Sectioned settings form failed, using the flat form: {exc}")
+            LOGGER.warning(f"{PLUGIN_LOG_PREFIX} Sectioned settings form failed, using the flat form "
+                           f"(saved pick lists still apply): {exc}")
             return flat
 
     @staticmethod
@@ -1956,12 +1950,12 @@ class Plugin:
         """Main plugin entry point"""
         logger = context.get("logger", LOGGER)
         settings = context.get("settings", {})
-        # The 0.34 form stores seven settings as lists under new ids; write them
-        # back into the old text settings so every parser reads one form. Only
-        # when get_fields built that form: on 0.33 a list left over from an
-        # earlier 0.34 save must not override what the 0.33 form now holds.
-        if getattr(self, "_uses_pick_lists", False):
-            settings = cm_fields.legacy_settings(settings)
+        # The form stores seven settings as lists under new ids; write them back
+        # into the old text settings so every parser reads one form. A saved list
+        # always wins: whether the form was built is known only to the process
+        # that built it, and a run in another process must not fall back to an
+        # old Channel Groups to Ignore text.
+        settings = cm_fields.legacy_settings(settings)
 
         try:
             action_map = {

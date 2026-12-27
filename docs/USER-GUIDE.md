@@ -252,9 +252,9 @@ This plugin does not send usage counts or any other telemetry. Earlier versions 
 
 ## Where everything is written
 
-On Dispatcharr 0.34 the plugin's private files live in its data directory, `/data/plugins/_data/<name>/`. Dispatcharr names that directory after the plugin's slug when it has one, and after its key when it has no slug. The key comes from the plugin's folder name, so the names `channel-mapparr`, `channel_maparr` and `channel_mapparr` have all been seen, and a Hub install's name is not fixed. The folder name follows Dispatcharr's own rule (its `stable_plugin_data_path` function); this repository does not verify that rule. When the directory Dispatcharr passes differs from the one the plugin resolved, the plugin names the resolved directory in a warning. On Dispatcharr 0.33 they stay at the old `/data` paths listed in the last column.
+The plugin's private files live in its data directory, `/data/plugins/_data/<name>/`. Dispatcharr names that directory after the plugin's slug when it has one, and after its key when it has no slug. The key comes from the plugin's folder name, so the names `channel-mapparr`, `channel_maparr` and `channel_mapparr` have all been seen, and a Hub install's name is not fixed. The folder name follows Dispatcharr's own rule (its `stable_plugin_data_path` function); this repository does not verify that rule. When the directory Dispatcharr passes differs from the one the plugin resolved, the plugin names the resolved directory in a warning.
 
-| Path on 0.34 | What it is | Path on 0.33 and earlier versions |
+| Path | What it is | Path before version 1.26.3301541 |
 | :--- | :--- | :--- |
 | `<data dir>/channel_mapparr_loaded_channels.json` | What the last matching pass decided. Replayed by the rename and report actions. | `/data/channel_mapparr_loaded_channels.json` |
 | `<data dir>/channel_mapparr_m3u_import_results.json` | Results of the last M3U import. | `/data/channel_mapparr_m3u_import_results.json` |
@@ -266,7 +266,7 @@ On Dispatcharr 0.34 the plugin's private files live in its data directory, `/dat
 | `/data/exports/` | CSV previews. These contain your M3U source names and are never emailed. | the same |
 | `/data/channel-mapparr/report_count.json` | A count of the reports this plugin has built, for Newsflasharr's **Show Status** action to display. Note the hyphen: this one directory is named after the plugin's notification source, not after its other files. Newsflasharr reads it at this path, so it does not move. | the same |
 
-The first run on 0.34 copies the old files across and leaves the originals where they are. See
+The first run after updating from an older version copies the old files across and leaves the originals where they are. See
 [Where Channel Mapparr keeps its files](../README.md#where-channel-mapparr-keeps-its-files) before
 deleting them.
 
@@ -454,7 +454,7 @@ The action buttons are listed in the recommended execution order:
    channel with no match keeps its current logo, and one that already has the matched logo is not
    touched. The same station logos apply, and so do the EPG and network fallbacks, which only fill a channel with no logo; the preview marks them `Assign EPG logo` and `Assign network logo`. With Dry Run on it writes `channel_mapparr_logo_replace_preview_<time>.csv` to
    `/data/exports`, listing each channel's current logo, the new one and the outcome. A real run first
-   writes `logo_backup_<time>.json` to the `logo_backups` folder of the plugin's data directory (`/data/channel_mapparr_logo_backups` on Dispatcharr 0.33), holding every changed
+   writes `logo_backup_<time>.json` to the `logo_backups` folder of the plugin's data directory, holding every changed
    channel's previous logo ID, and refuses to change anything if that file cannot be written. Run it
    with Dry Run on first and read the preview.
 7. **Organize by Category** - Move channels into category groups (or CSV preview).

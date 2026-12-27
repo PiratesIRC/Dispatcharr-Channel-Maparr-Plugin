@@ -1,10 +1,9 @@
-"""The Dispatcharr 0.34 settings form built by cm_fields and Plugin.get_fields.
+"""The sectioned settings form built by cm_fields and Plugin.get_fields.
 
-Dispatcharr 0.33 and earlier drop a field type they do not know, so the flat
-form in Plugin.fields must hold only the six old types, and the 0.34 form
-(sections and pick lists) is built only inside get_fields. Seven text settings
-are drawn as pick lists under new ids; run() writes them back into the old text
-ids, so these tests check both directions and the fallback.
+The flat form in Plugin.fields holds only the six plain types, and the sectioned
+form (sections and pick lists) is built only inside get_fields. Seven text
+settings are drawn as pick lists under new ids; run() writes them back into the
+old text ids, so these tests check both directions and the fallback.
 """
 import glob
 import json
@@ -40,7 +39,7 @@ def _form(plugin_module, settings=None):
                                 CHANNEL_GROUPS, STREAM_GROUPS)
 
 
-def test_flat_form_uses_only_types_older_dispatcharr_can_draw(plugin_module):
+def test_flat_form_uses_only_the_plain_field_types(plugin_module):
     bad = [(f["id"], f["type"]) for f in _flat(plugin_module) if f["type"] not in OLD_TYPES]
     assert not bad, bad
 
@@ -239,13 +238,12 @@ def test_category_list_matches_the_shipped_database_files():
     assert found == set(cm_fields.CATEGORIES)
 
 
-def test_get_fields_builds_the_form_and_sets_the_flag(plugin_module, monkeypatch):
+def test_get_fields_builds_the_form_from_the_saved_settings(plugin_module, monkeypatch):
     inst = plugin_module.Plugin.__new__(plugin_module.Plugin)
     inst.version = "test"
     monkeypatch.setattr(plugin_module.Plugin, "_pick_list_names",
                         staticmethod(lambda: (CHANNEL_GROUPS, STREAM_GROUPS)))
     fields = inst.get_fields({"settings": {"channel_databases": "CA"}})
-    assert inst._uses_pick_lists is True
     assert _by_id(fields)["channel_database_list"]["default"] == ["CA"]
 
 
@@ -258,7 +256,6 @@ def test_get_fields_falls_back_to_the_flat_form_when_the_layout_fails(plugin_mod
 
     monkeypatch.setattr(plugin_module.cm_fields, "build_form", boom)
     fields = inst.get_fields({"settings": {}})
-    assert inst._uses_pick_lists is False
     assert [f["id"] for f in fields] == [f["id"] for f in _flat(plugin_module)]
 
 
@@ -269,11 +266,9 @@ def test_pick_list_names_never_raises(plugin_module, monkeypatch):
     assert plugin_module.Plugin._pick_list_names() == ([], [])
 
 
-@pytest.mark.parametrize("flag,expected", [(True, "US, CA"), (False, "UK")])
-def test_run_translates_pick_lists_only_after_get_fields_built_them(
-        plugin_module, monkeypatch, flag, expected):
+def test_run_uses_saved_pick_lists_when_this_process_never_built_the_form(
+        plugin_module, monkeypatch):
     inst = plugin_module.Plugin.__new__(plugin_module.Plugin)
-    inst._uses_pick_lists = flag
     seen = {}
 
     def fake_validate(settings, logger):
@@ -284,7 +279,7 @@ def test_run_translates_pick_lists_only_after_get_fields_built_them(
     monkeypatch.setattr(plugin_module, "send_websocket_update", MagicMock())
     settings = {"channel_databases": "UK", "channel_database_list": ["US", "CA"]}
     inst._run_body("validate_settings", {}, {"settings": settings, "logger": MagicMock()})
-    assert seen["channel_databases"] == expected
+    assert seen["channel_databases"] == "US, CA"
     assert settings["channel_databases"] == "UK", "the caller's dict must not change"
 
 

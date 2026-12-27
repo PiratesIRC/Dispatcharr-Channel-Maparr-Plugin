@@ -1,17 +1,16 @@
-"""Settings form layout for Dispatcharr 0.34 and later.
+"""Settings form layout: collapsible sections and pick lists.
 
-Dispatcharr 0.34.0 added collapsible ``section`` fields and ``multiselect``
-pick lists. Both need ``manifest_version`` 1 in ``plugin.json``, and Dispatcharr
-0.33 and earlier drop a field of any type they do not know, with only a log
-warning. So the plugin keeps its flat form in ``Plugin.fields``, which every
-version reads, and builds the sectioned copy here for ``Plugin.get_fields``,
-which only 0.34 and later call.
+Both need ``manifest_version`` 1 in ``plugin.json`` and Dispatcharr 0.34.0,
+which is the oldest version the plugin supports. ``Plugin.fields`` stays a flat
+form of plain field types: it is the source ``plugin.json`` is checked against,
+the input to ``build_form`` here, and what ``Plugin.get_fields`` returns when
+the layout fails.
 
-The 0.34 form draws seven comma-separated text settings as pick lists under NEW
-ids (``LIST_SETTINGS``). A multiselect needs a list value, and a stored text
-value under the same id would break the form, so the old text setting keeps its
-id: 0.33 still edits it, and ``legacy_settings`` writes the list value back into
-it at the start of every run, so every parser reads one text form.
+The form draws seven comma-separated text settings as pick lists under NEW ids
+(``LIST_SETTINGS``). A multiselect needs a list value, and a stored text value
+under the same id would break the form, so the old text setting keeps its id,
+and ``legacy_settings`` writes the list value back into it at the start of every
+run, so every parser reads one text form.
 
 This module imports nothing from Dispatcharr or Django; the caller passes the
 group names in. It is unit-tested in ``tests/test_cm_fields.py``.
@@ -118,9 +117,9 @@ NEW_FIELDS = {
     },
 }
 
-# Dispatcharr draws help text as one plain paragraph. In the 0.34 form a long
+# Dispatcharr draws help text as one plain paragraph. In the sectioned form a long
 # help text is cut to a short form and the rest follows as titled info fields,
-# one topic each, right below the field. Keyed by the field id in the 0.34 form;
+# one topic each, right below the field. Keyed by the field id in the sectioned form;
 # a section header's text is keyed by "<section id>_about". Each value is
 # (short help, [(title, paragraph), ...]). The flat form keeps the full text.
 HELP_PARAGRAPHS = {
@@ -186,7 +185,7 @@ def legacy_settings(settings):
     its old text setting, so the rest of the plugin reads one form.
 
     Only a new id holding a list counts; anything else leaves the old setting
-    alone. Dispatcharr 0.34 fills a new id that was never saved with its field
+    alone. Dispatcharr fills a new id that was never saved with its field
     default, which get_fields builds from the old setting, so the two agree.
     """
     out = dict(settings or {})
@@ -410,6 +409,6 @@ def _split_help(item, section):
 
 def build_form(flat_fields, settings=None, channel_group_names=(),
                stream_group_names=()):
-    """The whole 0.34 form: pick lists first, then sections."""
+    """The whole sectioned form: pick lists first, then sections."""
     return sectioned_fields(pick_list_fields(
         flat_fields, settings, channel_group_names, stream_group_names))

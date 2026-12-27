@@ -1,7 +1,7 @@
 {
   "country_code": "ES",
   "country_name": "Spain",
-  "version": "2025-12-08",
+  "version": "2026-12-27",
   "channels": [
     {
       "channel_name": "#Vamos",
@@ -2647,6 +2647,601 @@
       "channel_name": "À Punt internacional",
       "category": "Spain",
       "type": "Regional"
+    },
+    {
+      "channel_name": "La 1",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "La 2",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Antena 3",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Cuatro",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Telecinco",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "La Sexta",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Movistar Plus",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Movistar Vamos",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Estrenos",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Hits",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Originales",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Documentales",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Clásicos",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Acción",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Comedia",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Drama",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Indie",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Cine Español",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "ETB 1",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "ETB 2",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "TeleBilbao",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Canal Sur Andalucía",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "TVG Europa",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "7TV Sevilla",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Aragón TV",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "7TV",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "ETBon 1",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "ETBon 2",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Betevé",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "Esport 3",
+      "category": "Spain",
+      "type": "National"
+    },
+    {
+      "channel_name": "AMC Western",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "BBC Top Gear",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "BeMad",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Calle 13",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Cosmo",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Syfy",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "STAR TVE",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "AMC Living",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Veo 7",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Trece",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Energy",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "FDF",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Neox",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Divinity",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Nova",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Mega",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Ten",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Squirrel",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Squirrel 2",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "Bom Cine",
+      "category": "Entertainment",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Vamos",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "Primera Federación",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "DAZN MotoGP",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ LaLiga",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "DAZN LaLiga",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "LaLiga TV Hypermotion",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ LaLiga 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "DAZN LaLiga 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "LaLiga TV Hypermotion 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Liga de Campeones",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Liga de Campeones 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Liga de Campeones 3",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Deportes",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Deportes 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Deportes 3",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Vamos 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Vamos 3",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Golf",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Golf 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "GOL",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "Caza y Pesca TV",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "Iberalia TV",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "El Garage TV",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "Rally TV",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "UBEAT",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "DAZN Baloncesto",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "DAZN Baloncesto 2",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "DAZN Baloncesto 3",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "CazaVision",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "UCL",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "ONETORO",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "TYC SPORT",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ LaLiga 3",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ LaLiga 4",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ LaLiga 5",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "LaLiga TV Hypermotion 3",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Deportes 4",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Deportes 5",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Deportes 6",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "M+ Deportes 7",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "UFC Fight HD",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "Canal Fútbol Replay",
+      "category": "Sports",
+      "type": "National"
+    },
+    {
+      "channel_name": "BBC History",
+      "category": "Documentary",
+      "type": "National"
+    },
+    {
+      "channel_name": "Canal Odisea",
+      "category": "Documentary",
+      "type": "National"
+    },
+    {
+      "channel_name": "BBC Food",
+      "category": "Documentary",
+      "type": "National"
+    },
+    {
+      "channel_name": "DKiss",
+      "category": "Documentary",
+      "type": "National"
+    },
+    {
+      "channel_name": "Nick Jr",
+      "category": "Kids",
+      "type": "National"
+    },
+    {
+      "channel_name": "DreamWorks",
+      "category": "Kids",
+      "type": "National"
+    },
+    {
+      "channel_name": "Boing",
+      "category": "Kids",
+      "type": "National"
+    },
+    {
+      "channel_name": "Clan",
+      "category": "Kids",
+      "type": "National"
+    },
+    {
+      "channel_name": "SX3",
+      "category": "Kids",
+      "type": "National"
+    },
+    {
+      "channel_name": "Stingray Classica",
+      "category": "Music",
+      "type": "National"
+    },
+    {
+      "channel_name": "24 Horas",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "BBC World",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "CNN Int",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "France 24",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "1 + 1 International",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "CNBC Europa",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "TV5 Monde",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "Bloomberg",
+      "category": "News",
+      "type": "National"
+    },
+    {
+      "channel_name": "CGTN Documentary",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "Arirang TV",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "EWTN",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "Cubavisión",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "Daystar TV",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "Alquiler 1",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "Alquiler 2",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "Alquiler 3",
+      "category": "Other",
+      "type": "National"
+    },
+    {
+      "channel_name": "Alquiler 4",
+      "category": "Other",
+      "type": "National"
     }
   ]
 }

@@ -1,5 +1,20 @@
 # Channel Maparr Changelog
 
+## 1.26.3611706 (2026-12-27)
+
+### Removed
+
+- **Usage reporting is gone.** The plugin no longer sends a work total or a random install id anywhere, and the "Share anonymous usage counts" setting is removed. The server that received the reports no longer accepts them, and its stored data was deleted. This answers the Hub audit issue (Dispatcharr/Plugins#722).
+
+### Fixed
+
+- **A channel is now matched to the same name on every run.** Many channel database entries differ only by a tag, such as "AXS TV" and "AXS TV (SD FEED)". The plugin picked one of them in an order that changed each time Dispatcharr started, so Rename Channels could propose a different name for the same channel. The entry spelled exactly like the channel now wins, then the same text in another letter case, then the entry with the fewest tags in parentheses, then the shortest.
+- **A saved pick list always applies.** If the settings form could not be built when the plugin loaded, a run could use older text values for the seven pick-list settings, Channel Groups to Ignore among them.
+
+### Changed
+
+- **516 channels added to the Australia, Canada, Spain, United Kingdom and United States databases**, which makes about 43,100 channels in 13 countries. No existing entry was removed or changed.
+
 ## 1.26.3302105 (2026-11-26)
 
 This release answers the Hub storage audit issue (#616).

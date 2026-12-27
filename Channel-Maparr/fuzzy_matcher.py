@@ -310,7 +310,8 @@ class FuzzyMatcher(FuzzyMatcherCore):
             max_candidates: Safety cap on returned candidates
 
         Returns:
-            List of candidate names from the index, or None if no index built
+            List of candidate names from the index, closest spelling first (see
+            _candidate_order), or None if no index built
         """
         if not self._token_index:
             return None  # No index — caller should fall back to full list
@@ -338,6 +339,10 @@ class FuzzyMatcher(FuzzyMatcherCore):
             if token in self._token_index:
                 candidates.update(self._token_index[token])
 
+        # A set iterates in an order that changes with the process hash seed, and
+        # the matcher keeps the first of several equal names, so sort first.
+        candidates = sorted(candidates, key=self._candidate_order(query_name))
+
         if len(candidates) > max_candidates:
             # Rank by token overlap count so most likely matches survive the cap
             ranked = sorted(candidates, key=lambda c: sum(
@@ -346,7 +351,25 @@ class FuzzyMatcher(FuzzyMatcherCore):
             self.logger.debug(f"Token pre-filter: {len(candidates)} candidates truncated to {max_candidates} for '{query_name}'")
             return ranked[:max_candidates]
 
-        return list(candidates)
+        return candidates
+
+    @staticmethod
+    def _candidate_order(query_name):
+        """Sort key that puts the closest spelling of query_name first.
+
+        Many database names normalize to the same text, so the order decides
+        which one a channel is renamed to: the identical name, then the same
+        text in another letter case, then the name with the fewest
+        parenthesized qualifiers ("(Pacific)", "(SD FEED)"), then the shortest,
+        then alphabetical so that no two names tie.
+        """
+        query = str(query_name or "").strip()
+        folded = query.casefold()
+
+        def key(name):
+            return (name != query, name.casefold() != folded, name.count("("), len(name), name)
+
+        return key
 
     def _get_cached_norm(self, name, user_ignored_tags=None):
         """Get cached normalization or compute on the fly."""
